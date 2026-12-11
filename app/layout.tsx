@@ -9,8 +9,8 @@ const display = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "Sections",
-  description: "Flax and moss background sections",
+  title: "Agritech",
+  description: "Where Buyers meet farmers",
 };
 
 export default function RootLayout({
