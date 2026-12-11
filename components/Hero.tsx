@@ -104,7 +104,7 @@ export default function Hero() {
     <section
       ref={ref}
       id="hero"
-      className="sticky top-0 h-screen overflow-hidden"
+      className="sticky top-0 h-svh overflow-hidden"
       style={{ zIndex: 0 }}
     >
       {/* settled background */}
@@ -159,7 +159,7 @@ export default function Hero() {
         ))}
 
       {/* carousel buttons, paired at the bottom of the carousel */}
-      <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2.5 md:bottom-10">
+      <div className="absolute bottom-[10svh] left-1/2 z-20 flex -translate-x-1/2 gap-2.5 md:bottom-10">
         {([-1, 1] as const).map((dir) => (
           <motion.button
             key={dir}

@@ -23,7 +23,7 @@ export default function Section({ tone, word, id, index }: Props) {
     // drop-shadow on the wrapper follows the chamfered shape instead).
     <div
       id={id}
-      className="sticky top-0 h-screen"
+      className="sticky top-0 h-svh"
       style={{
         zIndex: index,
         filter:
