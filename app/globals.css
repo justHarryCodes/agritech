@@ -1,0 +1,8 @@
+/* Tailwind v4 (default in current create-next-app).
+   On Tailwind v3 replace the first line with:
+   @tailwind base; @tailwind components; @tailwind utilities; */
+@import "tailwindcss";
+
+html {
+  background: #EDE383;
+}
