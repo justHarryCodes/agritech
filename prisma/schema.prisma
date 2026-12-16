@@ -1,0 +1,243 @@
+// Agritech marketplace data model.
+// SQLite for local development. For Hostinger (MySQL) change provider to "mysql"
+// and DATABASE_URL to mysql://USER:PASS@127.0.0.1:3306/DB, then run `npx prisma migrate deploy`.
+// String columns hold enum-like values; the allowed values live in lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique // E.164, e.g. +2348012345678
+  name         String?
+  accountType  String? // BUYER | SELLER (null until onboarding)
+  businessType String? // FARMER | MILL | TRADER | REFINER | MILL_OWNER | SOAP_MAKER | OTHER
+  businessName String?
+  state        String?
+  isAdmin      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions        Session[]
+  seller          SellerProfile?
+  listings        Listing[]
+  buyerOrders     Order[]          @relation("BuyerOrders")
+  sellerOrders    Order[]          @relation("SellerOrders")
+  orderEvents     OrderEvent[]
+  enquiriesAsBuyer Conversation[]  @relation("ConvBuyer")
+  enquiriesAsSeller Conversation[] @relation("ConvSeller")
+  messages        Message[]
+  notifications   Notification[]
+  reviewsWritten  Review[]         @relation("ReviewAuthor")
+  reviewsReceived Review[]         @relation("ReviewSubject")
+  files           FileUpload[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model SellerProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName String
+  cacNumber    String? // RC / BN number, optional for smallholder farmers
+  idType       String // NIN | VOTERS_CARD | DRIVERS_LICENCE | PASSPORT
+  idDocId      String? // FileUpload id (private)
+  cacDocId     String? // FileUpload id (private)
+  state        String
+  lga          String
+  address      String
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewNote   String?
+  submittedAt  DateTime  @default(now())
+  reviewedAt   DateTime?
+}
+
+model FileUpload {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind      String // ID_DOC | CAC_DOC | LISTING_PHOTO
+  path      String // relative to UPLOAD_DIR, never served directly
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  product     String // PALM_OIL | PALM_FRUIT (see lib/constants.ts)
+  title       String
+  grade       String // A | B | C
+  unit        String // TONNE | DRUM | KEG
+  pricePerUnit Int // kobo
+  quantity    Float // units available
+  minOrder    Float    @default(1)
+  state       String
+  lga         String
+  // quality details, all optional, product-specific
+  ffa         Float? // free fatty acid %, palm oil
+  moisture    Float? // moisture & impurities %, palm oil
+  dobi        Float? // deterioration of bleachability index, palm oil
+  colour      String? // palm oil colour
+  ripeness    Float? // % ripe bunches, palm fruit
+  bunchWeight Float? // average kg per bunch, palm fruit
+  oer         Float? // oil extraction rate %, palm fruit
+  variety     String? // Tenera | Dura | Pisifera
+  readyDate   DateTime?
+  description String?
+  photoIds    String   @default("") // comma separated FileUpload ids
+  status      String   @default("ACTIVE") // ACTIVE | PAUSED | SOLD | REMOVED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders        Order[]
+  conversations Conversation[]
+
+  @@index([product, status])
+  @@index([state])
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  ref           String   @unique // human friendly, e.g. AG-7K2P9Q
+  listingId     String
+  listing       Listing  @relation(fields: [listingId], references: [id])
+  buyerId       String
+  buyer         User     @relation("BuyerOrders", fields: [buyerId], references: [id])
+  sellerId      String
+  seller        User     @relation("SellerOrders", fields: [sellerId], references: [id])
+  quantity      Float
+  unit          String
+  pricePerUnit  Int // kobo, locked at request time
+  subtotal      Int // kobo
+  fee           Int // kobo, escrow fee paid by buyer
+  total         Int // kobo
+  deliveryState String
+  deliveryNote  String?
+  status        String   @default("REQUESTED")
+  // REQUESTED | ACCEPTED | FUNDED | DISPATCHED | DELIVERED | COMPLETED | DECLINED | CANCELLED | DISPUTED | REFUNDED
+  escrowStatus  String   @default("NONE") // NONE | PENDING | HELD | RELEASED | REFUNDED
+  paymentRef    String?
+  disputeReason String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  events  OrderEvent[]
+  reviews Review[]
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  listingId String
+  listing   Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId   String
+  buyer     User      @relation("ConvBuyer", fields: [buyerId], references: [id])
+  sellerId  String
+  seller    User      @relation("ConvSeller", fields: [sellerId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@unique([listingId, buyerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id])
+  body           String
+  createdAt      DateTime     @default(now())
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  subjectId String
+  subject   User     @relation("ReviewSubject", fields: [subjectId], references: [id])
+  rating    Int // 1..5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([orderId, authorId])
+}
+
+model WaitlistEntry {
+  id         String    @id @default(cuid())
+  contact    String // phone (+234…) — verified by OTP before the entry is saved
+  role       String // BUYER | SELLER
+  name       String?
+  category   String? // PALM_OIL | PALM_FRUIT | OTHER
+  pain       String? // key from lib/join.ts
+  business   String?
+  state      String?
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([contact])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

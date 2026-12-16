@@ -8,12 +8,21 @@ import {
   useScroll,
 } from "framer-motion";
 import Logo from "./Logo";
+import { skipHScroll } from "./landing/HorizontalScrollLock";
 import { BRAND, NAV, WAITLIST_URL } from "@/lib/site";
 
-// Sections are 100vh sticky cards, so section n sits at n * heroHeight.
+// Where each section starts in the page. Sections are sticky cards of
+// different lengths, so read the markers Section leaves in the page flow.
+function sectionTop(id: string) {
+  const el = document.querySelector<HTMLElement>(`[data-section-start="${id}"]`);
+  return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+}
+
 function goTo(index: number) {
-  const h = document.getElementById("hero")?.offsetHeight ?? window.innerHeight;
-  window.scrollTo({ top: index * h, behavior: "smooth" });
+  const id = NAV[index - 1]?.id;
+  const top = id ? sectionTop(id) : 0;
+  skipHScroll(top); // jump straight there, past any sideways rows
+  window.scrollTo({ top, behavior: "smooth" });
 }
 
 const GLASS_DARK =
@@ -21,7 +30,7 @@ const GLASS_DARK =
 const GLASS_LIGHT =
   "bg-[#EDE383]/80 text-[#365004] border border-[#365004]/30 backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_34px_rgba(12,22,0,0.3),inset_0_1px_0_rgba(255,255,255,0.55)]";
 
-export default function Navbar() {
+export default function Navbar({ appHref }: { appHref?: string }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState(0); // 0 = hero, 1..n = sections
@@ -30,8 +39,12 @@ export default function Navbar() {
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => {
-    const h = document.getElementById("hero")?.offsetHeight ?? window.innerHeight;
-    setActive(Math.min(NAV.length, Math.round(y / h)));
+    const probe = y + window.innerHeight / 2;
+    let current = 0;
+    NAV.forEach((item, i) => {
+      if (sectionTop(item.id) <= probe) current = i + 1;
+    });
+    setActive(current);
     const delta = y - lastY.current;
     if (y < 120) setHidden(false); // always visible at the top
     else if (delta > 6 && !open) setHidden(true); // scrolling down hides
@@ -83,6 +96,7 @@ export default function Navbar() {
               onClick={(e) => {
                 e.preventDefault();
                 setOpen(false);
+                skipHScroll(0);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#EDE383]"
@@ -141,10 +155,13 @@ export default function Navbar() {
             {open && (
               <motion.nav
                 aria-label="Mobile"
-                className="md:hidden"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden md:hidden"
+                // max-height, not height "auto": measuring "auto" makes the
+                // animation library reset the scroll position, which would
+                // cancel the smooth scroll a menu link starts as it closes
+                initial={{ maxHeight: 0, opacity: 0 }}
+                animate={{ maxHeight: 420, opacity: 1 }}
+                exit={{ maxHeight: 0, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 32 }}
               >
                 <ul className="flex flex-col gap-1 px-2 pb-2 pt-1">
@@ -173,6 +190,15 @@ export default function Navbar() {
         </div>
 
         {/* right glass group: call to action */}
+        <div className="flex shrink-0 items-start gap-2">
+        {appHref && (
+          <a
+            href={appHref}
+            className={`hidden h-12 items-center rounded-full px-4 text-sm font-semibold sm:flex md:h-14 md:px-6 md:text-base ${GLASS_DARK}`}
+          >
+            Open app
+          </a>
+        )}
         <motion.a
           href={WAITLIST_URL}
           whileHover={{ scale: 1.04 }}
@@ -195,6 +221,7 @@ export default function Navbar() {
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </motion.a>
+        </div>
       </div>
     </motion.header>
   );

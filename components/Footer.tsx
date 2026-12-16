@@ -1,5 +1,7 @@
 import Logo from "./Logo";
-import { BRAND, NAV, SOCIALS, TAGLINE, WAITLIST_URL } from "@/lib/site";
+import { BRAND, NAV, SOCIALS, TAGLINE } from "@/lib/site";
+import { ContactForm } from "./landing/WaitlistForm";
+import JoinFlow from "./landing/JoinFlow";
 
 const COLUMNS = [
   {
@@ -10,7 +12,7 @@ const COLUMNS = [
     title: "Company",
     links: [
       { label: "About", href: "#" },
-      { label: "Contact", href: "#" },
+      { label: "Contact", href: "#contact" },
       { label: "Privacy", href: "#" },
     ],
   },
@@ -41,24 +43,29 @@ export default function Footer() {
         }
       >
         <div className="mx-auto max-w-7xl px-5 pb-8 pt-28 md:px-10 md:pt-40">
-          {/* top: pitch + cta */}
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7vw,5.5rem)] uppercase leading-[0.95] tracking-tight">
-                {TAGLINE}
+          {/* top: pitch + waitlist */}
+          <div className="grid gap-10">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <h2 className="font-[family-name:var(--font-display)] text-[clamp(3.5rem,11vw,9rem)] uppercase leading-[0.88] tracking-tight">
+                Farm to
+                <br />
+                <span className="text-[#365004]">buyer.</span>
               </h2>
-              <p className="mt-4 max-w-md text-base text-black/75">
-                A marketplace that connects buyers directly with the farmers
-                who grow their food.
+              <p className="max-w-md text-base text-black/75">
+                {TAGLINE} A marketplace that connects palm oil buyers directly
+                with the farmers and mills who produce it. Answer three quick
+                questions to save your place.
               </p>
             </div>
+            <JoinFlow />
+          </div>
 
-            <a
-              href={WAITLIST_URL}
-              className="inline-flex h-14 w-fit items-center rounded-full bg-black px-7 text-base font-semibold text-[#EDE383] outline-none transition-transform duration-300 hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#EDE383]"
-            >
-              Join waitlist
-            </a>
+          <div className="mt-14 grid gap-8 border-t border-black/20 pt-10 md:grid-cols-[1.2fr_1fr]">
+            <p className="max-w-sm text-sm text-black/70">
+              Running a mill, a refinery or a soap factory and want to join the
+              pilot? Tell us about your volumes.
+            </p>
+            <ContactForm />
           </div>
 
           {/* middle: brand + links */}

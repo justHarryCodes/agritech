@@ -6,6 +6,7 @@ import StretchWord from "./StretchWord";
 const TONES = {
   flax: { bg: "#EDE383", ink: "#365004" },
   moss: { bg: "#365004", ink: "#EDE383" },
+  ink: { bg: "#10170A", ink: "#EDE383" },
 } as const;
 
 type Props = {
@@ -13,25 +14,37 @@ type Props = {
   word: string;
   id: string;
   index: number; // stacking order, higher sits on top
+  children?: React.ReactNode; // content laid over the stretched word
+  /**
+   * Extra scroll, in screen heights, during which the section stays pinned
+   * before the next one slides over it (used by the About story).
+   */
+  pin?: number;
 };
 
-export default function Section({ tone, word, id, index }: Props) {
+export default function Section({ tone, word, id, index, children, pin = 0 }: Props) {
   const { bg, ink } = TONES[tone];
 
   return (
     // Outer wrapper carries the shadow (clip-path would cut a box-shadow,
     // drop-shadow on the wrapper follows the chamfered shape instead).
+    <>
+    {/* where this section starts in the page flow (sticky boxes report shifted positions) */}
+    <div data-section-start={id} aria-hidden />
     <div
       id={id}
-      className="sticky top-0 h-svh"
+      className="sticky"
       style={{
+        // pinned sections are taller, and stick with their last screen in view
+        height: `${(1 + pin) * 100}svh`,
+        top: pin ? `${-pin * 100}svh` : 0,
         zIndex: index,
         filter:
           "drop-shadow(0 -6px 10px rgba(12,22,0,0.28)) drop-shadow(0 -26px 48px rgba(12,22,0,0.38)) drop-shadow(10px -10px 30px rgba(12,22,0,0.22))",
       }}
     >
       <section
-        className="relative h-full w-full overflow-hidden"
+        className="sticky top-0 h-svh w-full overflow-hidden"
         style={
           {
             backgroundColor: bg,
@@ -51,7 +64,13 @@ export default function Section({ tone, word, id, index }: Props) {
         >
           <StretchWord word={word} color={ink} />
         </motion.div>
+        {children && (
+          <div className="relative z-10 h-full" style={{ color: ink }}>
+            {children}
+          </div>
+        )}
       </section>
     </div>
+    </>
   );
 }

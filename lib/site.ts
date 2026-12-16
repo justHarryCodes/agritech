@@ -2,13 +2,14 @@
 export const BRAND = "AGRITECH";
 export const TAGLINE = "Where buyers meet farmers.";
 
-// Point this at your waitlist form (Tally, Google Form, Typeform, etc.).
-// "#join" just scrolls to the footer until you have one.
+// The landing page waitlist form lives in the footer (#join).
 export const WAITLIST_URL = "#join";
 
-// Order matters: Products = section 1, Deals = section 2, Farmers = section 3
+// Order matches the page: About, Products, How it works, Deals, Farmers
 export const NAV = [
+  { label: "About", id: "about" },
   { label: "Products", id: "products" },
+  { label: "How it works", id: "how" },
   { label: "Deals", id: "deals" },
   { label: "Farmers", id: "farmers" },
 ] as const;

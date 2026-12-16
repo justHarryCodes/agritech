@@ -3,6 +3,60 @@
    @tailwind base; @tailwind components; @tailwind utilities; */
 @import "tailwindcss";
 
+/* Brand palette: flax and moss lead, produce colours accent. */
+@theme {
+  --color-flax: #EDE383;
+  --color-moss: #365004;
+  --color-cream: #F8F4D8;
+  --color-ink: #10170A;
+  --color-tomato: #C9402A;
+  --color-carrot: #E8871E;
+  --color-beet: #6E1F3F;
+  --color-leaf: #8DB63C;
+}
+
+@utility font-display {
+  font-family: var(--font-display), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
 html {
   background: #EDE383;
+}
+
+/* Chamfered top-right corner, as on the landing sections. */
+.chamfer {
+  --c: 28px;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+}
+
+/* Number inputs without spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Route map: marching dashes and hub pulse */
+@keyframes route-march {
+  to { stroke-dashoffset: -48; }
+}
+.route-march {
+  animation: route-march 1.6s linear infinite;
+}
+@keyframes route-pulse {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+.route-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: route-pulse 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-march, .route-pulse { animation: none; }
 }

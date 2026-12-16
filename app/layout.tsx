@@ -10,7 +10,7 @@ const display = Anton({
 
 export const metadata: Metadata = {
   title: "Agritech",
-  description: "Where Buyers meet farmers",
+  description: "Nigeria's palm oil marketplace. Verified farmers and mills, verified buyers, escrow on every trade.",
 };
 
 export default function RootLayout({
