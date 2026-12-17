@@ -1,5 +1,6 @@
 "use client";
 
+import { introEndY } from "@/lib/intro";
 import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -96,8 +97,10 @@ export default function Navbar({ appHref }: { appHref?: string }) {
               onClick={(e) => {
                 e.preventDefault();
                 setOpen(false);
-                skipHScroll(0);
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                // "home" is the landing page itself, just past the intro
+                const top = introEndY();
+                skipHScroll(top);
+                window.scrollTo({ top, behavior: "smooth" });
               }}
               className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#EDE383]"
               aria-label={`${BRAND} home`}

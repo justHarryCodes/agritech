@@ -1,5 +1,6 @@
 "use client";
 
+import { introDone } from "@/lib/intro";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 import JoinFlow from "./JoinFlow";
@@ -34,8 +35,17 @@ export default function JoinModal() {
       return;
     }
     if (seen === "done" || (seen && Date.now() - Number(seen) < SNOOZE_MS)) return;
-    const t = setTimeout(() => setOpen(true), OPEN_DELAY_MS);
-    return () => clearTimeout(t);
+    // don't interrupt the intro: start the clock once it has opened
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      if (!t) t = setTimeout(() => setOpen(true), OPEN_DELAY_MS);
+    };
+    if (introDone()) start();
+    else window.addEventListener("intro:done", start, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("intro:done", start);
+    };
   }, []);
 
   // any "#join" link opens it

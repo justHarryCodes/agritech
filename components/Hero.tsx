@@ -8,7 +8,9 @@ import { WAITLIST_URL } from "@/lib/site";
 
 type Slide = {
   bg: string;
-  ink: string;
+  ink: string; // big background word, buttons and arrows
+  /** headline, paragraph and card text; near-black on light slides for readability */
+  text?: string;
   word: string;
   image: string; // cut-out in /public/images/products
   /** pin the image to the very top edge, larger (for the oil pouring from above) */
@@ -28,12 +30,13 @@ const CARROT = "#E8871E";
 const BEET = "#6E1F3F";
 const LEAF = "#8DB63C";
 const SAND = "#D9B97A";
+const BLACK = "#10170A";
 
 // Live palm slides first, then crops that are coming soon.
 // Edit this list to reorder, add or swap slides. Prices are example figures.
 const SLIDES: Slide[] = [
   {
-    bg: FLAX, ink: MOSS, word: "Palm Oil", image: "/images/products/palm-oil-drip.webp", fromTop: true,
+    bg: FLAX, ink: MOSS, text: BLACK, word: "Palm Oil", image: "/images/products/palm-oil-drip.webp", fromTop: true,
     headline: ["Nigeria's palm oil,", "sold direct."],
     card: { soon: false, product: "Palm oil", spec: "Special · FFA 2.8%", price: "₦1,650,000", unit: "t", grade: "A", volume: "20 t ready", place: "Edo" },
   },
@@ -43,17 +46,17 @@ const SLIDES: Slide[] = [
     card: { soon: false, product: "Palm fruit", spec: "Tenera FFB · 92% ripe", price: "₦240,000", unit: "t", grade: "A", volume: "60 t ready", place: "Imo" },
   },
   {
-    bg: CARROT, ink: MOSS, word: "Cassava", image: "/images/products/cassava-basket.webp",
+    bg: CARROT, ink: MOSS, text: BLACK, word: "Cassava", image: "/images/products/cassava-basket.webp",
     headline: ["Cassava is", "coming soon."],
     card: { soon: true, product: "Cassava", note: "Tubers from Ogun, Oyo and Benue. Join the waitlist to trade it first." },
   },
   {
-    bg: LEAF, ink: MOSS, word: "Maize", image: "/images/products/maize-cobs.webp",
+    bg: LEAF, ink: MOSS, text: BLACK, word: "Maize", image: "/images/products/maize-cobs.webp",
     headline: ["Maize is", "coming soon."],
     card: { soon: true, product: "Maize", note: "Yellow and white maize from Kaduna, Niger and Kano. Join the waitlist to trade it first." },
   },
   {
-    bg: SAND, ink: MOSS, word: "Rice", image: "/images/products/rice-sack.webp",
+    bg: SAND, ink: MOSS, text: BLACK, word: "Rice", image: "/images/products/rice-sack.webp",
     headline: ["Rice is", "coming soon."],
     card: { soon: true, product: "Rice", note: "Paddy and milled rice from Kebbi, Ebonyi and Niger. Join the waitlist to trade it first." },
   },
@@ -220,7 +223,7 @@ export default function Hero() {
       {/* headline + example listing card, colours follow the settled slide */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-[calc(10svh+5.5rem)] z-10 mx-auto flex max-w-7xl flex-col gap-5 px-5 transition-colors duration-500 md:bottom-[7.5rem] md:px-10 lg:bottom-12 lg:flex-row lg:items-end lg:justify-between"
-        style={{ color: current.ink }}
+        style={{ color: current.text ?? current.ink }}
       >
         <div className="max-w-md lg:max-w-[min(34rem,40vw)]">
           <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] opacity-80">
@@ -251,7 +254,7 @@ export default function Hero() {
 
         <div
           className="w-full max-w-[400px] rounded-3xl border-2 p-5 backdrop-blur-md md:p-6"
-          style={{ borderColor: `${current.ink}55`, backgroundColor: `${current.bg}aa` }}
+          style={{ borderColor: `${current.text ?? current.ink}40`, backgroundColor: `${current.bg}cc` }}
           aria-label={current.card.soon ? `${current.card.product}, coming soon` : "Example listing"}
         >
           {current.card.soon ? (
